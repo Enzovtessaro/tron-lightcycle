@@ -93,9 +93,9 @@ export default function Game() {
     const playerCycle = cycles.find(c => c.id === 'player');
     if (playerCycle && playerCycle.isAlive) {
       const targetPosition = new THREE.Vector3(
-        playerCycle.position.x - Math.sin(playerCycle.rotation) * 8,
-        6,
-        playerCycle.position.z - Math.cos(playerCycle.rotation) * 8
+        playerCycle.position.x - Math.sin(playerCycle.rotation) * 5,
+        4,
+        playerCycle.position.z - Math.cos(playerCycle.rotation) * 5
       );
       
       state.camera.position.lerp(targetPosition, delta * 2);
@@ -113,26 +113,42 @@ export default function Game() {
       cycle.rotation = rotation;
       cycle.velocity.copy(velocity);
       
-      // Add to trail only when boosting (Space key pressed)
+      // Add to trail only when boosting (Space key pressed) - make trail more continuous
       if (isBoosting) {
         const lastTrailPoint = cycle.trail[cycle.trail.length - 1];
-        if (!lastTrailPoint || cycle.position.distanceTo(lastTrailPoint) > 0.5) {
+        if (!lastTrailPoint || cycle.position.distanceTo(lastTrailPoint) > 0.2) {
           cycle.trail.push(cycle.position.clone());
         }
       }
       
       // Check collisions
-      const collision = checkCollision(position, newCycles, cycleId);
-      if (collision) {
-        console.log('Collision detected for cycle:', cycleId);
+      const collisionResult = checkCollision(position, newCycles, cycleId);
+      if (collisionResult.collision) {
+        console.log('Collision detected for cycle:', cycleId, 'type:', collisionResult.type);
         cycle.isAlive = false;
         
-        // Add explosion effect
+        // Add explosion effect for this cycle
         setExplosions(prev => [...prev, {
           position: position.clone(),
           time: Date.now(),
           color: cycle.color
         }]);
+        
+        // If cycle-to-cycle collision, kill the other cycle too
+        if (collisionResult.type === 'cycle' && collisionResult.otherId) {
+          const otherCycle = newCycles.find(c => c.id === collisionResult.otherId);
+          if (otherCycle && otherCycle.isAlive) {
+            console.log('Both cycles die:', cycleId, 'and', collisionResult.otherId);
+            otherCycle.isAlive = false;
+            
+            // Add explosion effect for other cycle
+            setExplosions(prev => [...prev, {
+              position: otherCycle.position.clone(),
+              time: Date.now(),
+              color: otherCycle.color
+            }]);
+          }
+        }
         
         playHit();
       }

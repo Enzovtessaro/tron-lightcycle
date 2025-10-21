@@ -158,9 +158,9 @@ export default function LightCycle({
     const actualSpeed = velocityRef.current.length();
     wheelRotationRef.current += actualSpeed * delta * 0.8;
     
-    // Rotate cached wheel meshes for better performance (Y axis since model is rotated 90 degrees)
+    // Rotate cached wheel meshes for better performance (Z axis for forward rolling)
     wheelMeshesRef.current.forEach((wheel) => {
-      wheel.rotation.y = wheelRotationRef.current;
+      wheel.rotation.z = wheelRotationRef.current;
     });
     
     // Check if boosting for trail creation

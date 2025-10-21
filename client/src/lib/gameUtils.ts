@@ -16,17 +16,19 @@ export function checkCollision(
   position: THREE.Vector3, 
   allCycles: CycleData[], 
   currentCycleId: string
-): boolean {
-  // Check arena boundaries
-  if (position.x > ARENA_SIZE / 2 - 1 || 
-      position.x < -ARENA_SIZE / 2 + 1 || 
-      position.z > ARENA_SIZE / 2 - 1 || 
-      position.z < -ARENA_SIZE / 2 + 1) {
-    console.log('Arena boundary collision for:', currentCycleId);
-    return true;
+): { collision: boolean; type: 'trail' | 'cycle' | null; otherId?: string } {
+  // Check cycle-to-cycle collisions (both cycles die)
+  for (const cycle of allCycles) {
+    if (cycle.id === currentCycleId || !cycle.isAlive) continue;
+    
+    const distance = position.distanceTo(cycle.position);
+    if (distance < COLLISION_DISTANCE * 1.5) {
+      console.log('Cycle-to-cycle collision:', currentCycleId, 'and', cycle.id);
+      return { collision: true, type: 'cycle', otherId: cycle.id };
+    }
   }
   
-  // Check trail collisions
+  // Check trail collisions (only the one who hits dies)
   for (const cycle of allCycles) {
     if (cycle.id === currentCycleId || cycle.trail.length < 2) continue;
     
@@ -40,12 +42,12 @@ export function checkCollision(
       
       if (distance < COLLISION_DISTANCE) {
         console.log('Trail collision detected for:', currentCycleId, 'with cycle:', cycle.id);
-        return true;
+        return { collision: true, type: 'trail', otherId: cycle.id };
       }
     }
   }
   
-  return false;
+  return { collision: false, type: null };
 }
 
 function distancePointToLineSegment(
