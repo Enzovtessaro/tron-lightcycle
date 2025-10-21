@@ -1,0 +1,98 @@
+import { Canvas } from "@react-three/fiber";
+import { Suspense, useEffect, useState } from "react";
+import { KeyboardControls } from "@react-three/drei";
+import "@fontsource/inter";
+import Game from "./components/Game";
+import Menu from "./components/Menu";
+import GameUI from "./components/GameUI";
+import { useGameStore } from "./lib/stores/useGameStore";
+import { useAudio } from "./lib/stores/useAudio";
+
+// Define control keys for the light cycle
+export enum Controls {
+  forward = 'forward',
+  backward = 'backward', 
+  left = 'left',
+  right = 'right',
+  boost = 'boost'
+}
+
+const controls = [
+  { name: Controls.forward, keys: ["KeyW", "ArrowUp"] },
+  { name: Controls.backward, keys: ["KeyS", "ArrowDown"] },
+  { name: Controls.left, keys: ["KeyA", "ArrowLeft"] },
+  { name: Controls.right, keys: ["KeyD", "ArrowRight"] },
+  { name: Controls.boost, keys: ["Space"] },
+];
+
+function App() {
+  const { phase } = useGameStore();
+  const { isMuted, toggleMute } = useAudio();
+  const [showCanvas, setShowCanvas] = useState(false);
+
+  // Show the canvas once everything is loaded
+  useEffect(() => {
+    setShowCanvas(true);
+  }, []);
+
+  // Handle mute toggle
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      if (e.key === 'M' || e.key === 'm') {
+        toggleMute();
+      }
+    };
+
+    window.addEventListener('keypress', handleKeyPress);
+    return () => window.removeEventListener('keypress', handleKeyPress);
+  }, [toggleMute]);
+
+  return (
+    <div style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden' }}>
+      {showCanvas && (
+        <KeyboardControls map={controls}>
+          {phase === 'ready' && <Menu />}
+          
+          {(phase === 'playing' || phase === 'ended') && (
+            <>
+              <Canvas
+                shadows
+                camera={{
+                  position: [0, 8, 12],
+                  fov: 60,
+                  near: 0.1,
+                  far: 1000
+                }}
+                gl={{
+                  antialias: true,
+                  powerPreference: "high-performance"
+                }}
+              >
+                <color attach="background" args={["#000411"]} />
+                
+                <Suspense fallback={null}>
+                  <Game />
+                </Suspense>
+              </Canvas>
+              <GameUI />
+            </>
+          )}
+          
+          {/* Mute indicator */}
+          <div style={{
+            position: 'absolute',
+            top: '10px',
+            right: '10px',
+            color: 'white',
+            fontSize: '12px',
+            zIndex: 1000
+          }}>
+            Press M to {isMuted ? 'unmute' : 'mute'} | {isMuted ? '🔇' : '🔊'}
+          </div>
+        </KeyboardControls>
+      )}
+    </div>
+  );
+}
+
+export default App;
