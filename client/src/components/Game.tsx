@@ -113,10 +113,10 @@ export default function Game() {
       cycle.rotation = rotation;
       cycle.velocity.copy(velocity);
       
-      // Add to trail only when boosting (Space key pressed) - make trail more continuous
+      // Add to trail only when boosting (Space key pressed) - make trail very continuous
       if (isBoosting) {
         const lastTrailPoint = cycle.trail[cycle.trail.length - 1];
-        if (!lastTrailPoint || cycle.position.distanceTo(lastTrailPoint) > 0.2) {
+        if (!lastTrailPoint || cycle.position.distanceTo(lastTrailPoint) > 0.05) {
           cycle.trail.push(cycle.position.clone());
         }
       }
