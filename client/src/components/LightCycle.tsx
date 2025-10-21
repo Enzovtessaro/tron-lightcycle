@@ -173,7 +173,7 @@ export default function LightCycle({
         ref={modelRef}
         object={customizedModel} 
         scale={[0.5, 0.5, 0.5]} 
-        rotation={[0, 0, 0]}
+        rotation={[0, Math.PI / 2, 0]}
         position={[0, 0, 0]}
       />
       
