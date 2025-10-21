@@ -116,11 +116,12 @@ export default function Game() {
       // Add to trail only when boosting (Space key pressed) - trail persists forever
       if (isBoosting) {
         const lastTrailPoint = cycle.trail[cycle.trail.length - 1];
-        // Add points very frequently for continuous trail
-        if (!lastTrailPoint || cycle.position.distanceTo(lastTrailPoint) > 0.03) {
+        // Add points continuously for Tron-style light wall effect
+        // Extremely small distance threshold (0.005) ensures solid, continuous trail
+        if (!lastTrailPoint || cycle.position.distanceTo(lastTrailPoint) > 0.005) {
           cycle.trail.push(cycle.position.clone());
-          if (cycle.id === 'player' && cycle.trail.length % 10 === 0) {
-            console.log('Player trail length:', cycle.trail.length);
+          if (cycle.id === 'player' && cycle.trail.length % 20 === 0) {
+            console.log('Player trail length:', cycle.trail.length, 'Boosting: creating continuous light wall');
           }
         }
       }
