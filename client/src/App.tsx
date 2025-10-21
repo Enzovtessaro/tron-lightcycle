@@ -74,14 +74,17 @@ function App() {
               <Canvas
                 shadows
                 camera={{
-                  position: [0, 8, 12],
-                  fov: 60,
+                  position: [0, 20, 25],
+                  fov: 75,
                   near: 0.1,
                   far: 1000
                 }}
                 gl={{
                   antialias: true,
                   powerPreference: "high-performance"
+                }}
+                onCreated={({ camera }) => {
+                  camera.lookAt(0, 0, 0);
                 }}
               >
                 <color attach="background" args={["#000411"]} />

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import LightCycle from './LightCycle';
@@ -23,23 +23,21 @@ interface CycleData {
 }
 
 export default function Game() {
-  const { phase, start, end, restart } = useGameStore();
+  const { phase, end } = useGameStore();
   const { playHit } = useAudio();
   
-  const cyclesRef = useRef<CycleData[]>([]);
-  const gameStartTimeRef = useRef<number>(0);
-  const explosionsRef = useRef<{ position: THREE.Vector3; time: number; color: string }[]>([]);
+  const [cycles, setCycles] = useState<CycleData[]>([]);
+  const [explosions, setExplosions] = useState<{ position: THREE.Vector3; time: number; color: string }[]>([]);
   
   // Initialize game
   useEffect(() => {
     if (phase === 'playing') {
       console.log('Initializing game...');
-      gameStartTimeRef.current = Date.now();
-      explosionsRef.current = [];
+      setExplosions([]);
       
       // Initialize player cycle
       const playerSpawn = getRandomSpawnPosition();
-      const cycles: CycleData[] = [{
+      const newCycles: CycleData[] = [{
         id: 'player',
         position: new THREE.Vector3(playerSpawn.x, 0.5, playerSpawn.z),
         rotation: Math.random() * Math.PI * 2,
@@ -53,7 +51,7 @@ export default function Game() {
       // Initialize AI cycles
       for (let i = 0; i < AI_COUNT; i++) {
         const aiSpawn = getRandomSpawnPosition();
-        cycles.push({
+        newCycles.push({
           id: `ai-${i}`,
           position: new THREE.Vector3(aiSpawn.x, 0.5, aiSpawn.z),
           rotation: Math.random() * Math.PI * 2,
@@ -65,8 +63,10 @@ export default function Game() {
         });
       }
       
-      cyclesRef.current = cycles;
-      console.log('Game initialized with', cycles.length, 'cycles');
+      setCycles(newCycles);
+      console.log('Game initialized with', newCycles.length, 'cycles');
+    } else {
+      setCycles([]);
     }
   }, [phase]);
   
@@ -74,11 +74,10 @@ export default function Game() {
   useFrame((state, delta) => {
     if (phase !== 'playing') return;
     
-    const cycles = cyclesRef.current;
     const aliveCycles = cycles.filter(cycle => cycle.isAlive);
     
     // Check win condition
-    if (aliveCycles.length <= 1) {
+    if (aliveCycles.length <= 1 && cycles.length > 0) {
       const winner = aliveCycles[0];
       console.log('Game ended, winner:', winner?.id || 'none');
       end();
@@ -86,9 +85,9 @@ export default function Game() {
     }
     
     // Update explosions
-    explosionsRef.current = explosionsRef.current.filter(explosion => 
+    setExplosions(prev => prev.filter(explosion => 
       Date.now() - explosion.time < 2000
-    );
+    ));
     
     // Update camera to follow player
     const playerCycle = cycles.find(c => c.id === 'player');
@@ -105,35 +104,39 @@ export default function Game() {
   });
   
   const handleCycleUpdate = (cycleId: string, position: THREE.Vector3, rotation: number, velocity: THREE.Vector3) => {
-    const cycles = cyclesRef.current;
-    const cycle = cycles.find(c => c.id === cycleId);
-    if (!cycle || !cycle.isAlive) return;
-    
-    cycle.position.copy(position);
-    cycle.rotation = rotation;
-    cycle.velocity.copy(velocity);
-    
-    // Add to trail if moved significantly
-    const lastTrailPoint = cycle.trail[cycle.trail.length - 1];
-    if (!lastTrailPoint || cycle.position.distanceTo(lastTrailPoint) > 0.5) {
-      cycle.trail.push(cycle.position.clone());
-    }
-    
-    // Check collisions
-    const collision = checkCollision(position, cycles, cycleId);
-    if (collision) {
-      console.log('Collision detected for cycle:', cycleId);
-      cycle.isAlive = false;
+    setCycles(prevCycles => {
+      const newCycles = [...prevCycles];
+      const cycle = newCycles.find(c => c.id === cycleId);
+      if (!cycle || !cycle.isAlive) return prevCycles;
       
-      // Add explosion effect
-      explosionsRef.current.push({
-        position: position.clone(),
-        time: Date.now(),
-        color: cycle.color
-      });
+      cycle.position.copy(position);
+      cycle.rotation = rotation;
+      cycle.velocity.copy(velocity);
       
-      playHit();
-    }
+      // Add to trail if moved significantly
+      const lastTrailPoint = cycle.trail[cycle.trail.length - 1];
+      if (!lastTrailPoint || cycle.position.distanceTo(lastTrailPoint) > 0.5) {
+        cycle.trail.push(cycle.position.clone());
+      }
+      
+      // Check collisions
+      const collision = checkCollision(position, newCycles, cycleId);
+      if (collision) {
+        console.log('Collision detected for cycle:', cycleId);
+        cycle.isAlive = false;
+        
+        // Add explosion effect
+        setExplosions(prev => [...prev, {
+          position: position.clone(),
+          time: Date.now(),
+          color: cycle.color
+        }]);
+        
+        playHit();
+      }
+      
+      return newCycles;
+    });
   };
   
   return (
@@ -152,7 +155,7 @@ export default function Game() {
       <Arena />
       
       {/* Render cycles */}
-      {cyclesRef.current.map(cycle => (
+      {cycles.map(cycle => (
         <group key={cycle.id}>
           {cycle.isAlive && (
             <LightCycle
@@ -173,20 +176,20 @@ export default function Game() {
       ))}
       
       {/* Render AI cycles */}
-      {cyclesRef.current.filter(c => c.isAI && c.isAlive).map(cycle => (
+      {cycles.filter(c => c.isAI && c.isAlive).map(cycle => (
         <AI
           key={cycle.id}
           cycleId={cycle.id}
           initialPosition={cycle.position}
           initialRotation={cycle.rotation}
           color={cycle.color}
-          allCycles={cyclesRef.current}
+          allCycles={cycles}
           onUpdate={handleCycleUpdate}
         />
       ))}
       
       {/* Effects */}
-      <Effects explosions={explosionsRef.current} />
+      <Effects explosions={explosions} />
     </>
   );
 }

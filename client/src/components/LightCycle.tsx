@@ -102,22 +102,22 @@ export default function LightCycle({
     <group ref={groupRef} position={initialPosition}>
       {/* Cycle body */}
       <mesh ref={meshRef} castShadow receiveShadow>
-        <boxGeometry args={[0.3, 0.4, 1.2]} />
-        <meshPhongMaterial color={color} emissive={color} emissiveIntensity={0.3} />
+        <boxGeometry args={[1, 1.2, 2.5]} />
+        <meshPhongMaterial color={color} emissive={color} emissiveIntensity={0.5} />
       </mesh>
       
       {/* Cycle front light */}
-      <mesh position={[0, 0.1, 0.7]}>
-        <sphereGeometry args={[0.1, 8, 8]} />
+      <mesh position={[0, 0.3, 1.5]}>
+        <sphereGeometry args={[0.3, 8, 8]} />
         <meshBasicMaterial color="white" />
       </mesh>
       
       {/* Glow effect */}
       <pointLight 
         color={color} 
-        intensity={0.5} 
-        distance={5} 
-        position={[0, 0.5, 0]} 
+        intensity={1.5} 
+        distance={10} 
+        position={[0, 1, 0]} 
       />
       
       {/* Speed particles effect */}
