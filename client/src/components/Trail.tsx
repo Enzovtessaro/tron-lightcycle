@@ -91,15 +91,17 @@ export default function Trail({ points, color }: TrailProps) {
   if (!geometry) return null;
   
   return (
-    <mesh geometry={geometry}>
+    <mesh geometry={geometry} castShadow>
       <meshPhongMaterial 
         color={color}
         emissive={color}
-        emissiveIntensity={0.4}
+        emissiveIntensity={0.8}
         transparent
-        opacity={0.8}
+        opacity={0.9}
         side={THREE.DoubleSide}
       />
+      {/* Add glow effect */}
+      <pointLight color={color} intensity={1} distance={3} position={[0, 0.5, 0]} />
     </mesh>
   );
 }
