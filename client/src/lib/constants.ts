@@ -7,9 +7,9 @@ export const CYCLE_TURN_SPEED = 2.5;
 export const BOOST_MULTIPLIER = 1.8;
 
 // Trail constants
-export const TRAIL_HEIGHT = 2;
-export const TRAIL_WIDTH = 0.3;
-export const COLLISION_DISTANCE = 1.5;
+export const TRAIL_HEIGHT = 2.5;
+export const TRAIL_WIDTH = 2.5;  // Wide ribbon trail like reference image
+export const COLLISION_DISTANCE = 2.0;
 
 // AI constants
 export const AI_COUNT = 5;
