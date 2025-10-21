@@ -2,23 +2,23 @@
 export const ARENA_SIZE = 50;
 
 // Cycle constants  
-export const CYCLE_SPEED = 12;
+export const CYCLE_SPEED = 8;
 export const CYCLE_TURN_SPEED = 2.5;
 export const BOOST_MULTIPLIER = 1.8;
 
 // Trail constants
 export const TRAIL_HEIGHT = 2;
 export const TRAIL_WIDTH = 0.3;
-export const COLLISION_DISTANCE = 1.2;
+export const COLLISION_DISTANCE = 1.5;
 
 // AI constants
-export const AI_COUNT = 3;
-export const AI_REACTION_DISTANCE = 6;
+export const AI_COUNT = 5;
+export const AI_REACTION_DISTANCE = 10;
 
 // Colors
 export const CYCLE_COLORS = {
   player: '#00ffff',
-  ai: ['#ff0080', '#ffff00', '#ff8000', '#8000ff']
+  ai: ['#ff0080', '#ffff00', '#ff8000', '#8000ff', '#00ff80']
 };
 
 // Game constants

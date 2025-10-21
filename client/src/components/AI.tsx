@@ -32,7 +32,7 @@ export default function AI({
   
   useFrame((state, delta) => {
     const currentTime = Date.now();
-    const aiSpeed = CYCLE_SPEED * 0.7; // AI moves slightly slower
+    const aiSpeed = CYCLE_SPEED * 0.6; // AI moves slower for better control
     
     // Basic obstacle avoidance
     const currentDirection = new THREE.Vector3(
@@ -41,87 +41,137 @@ export default function AI({
       Math.cos(rotationRef.current)
     );
     
-    // Check for obstacles ahead
+    // Check for obstacles ahead with multiple distances
     const lookAheadDistance = AI_REACTION_DISTANCE;
-    const lookAheadPos = positionRef.current.clone().add(
-      currentDirection.clone().multiplyScalar(lookAheadDistance)
-    );
-    
     let shouldTurn = false;
+    let dangerLevel = 0;
     
-    // Check arena boundaries
-    if (lookAheadPos.x > ARENA_SIZE / 2 - 2 || 
-        lookAheadPos.x < -ARENA_SIZE / 2 + 2 || 
-        lookAheadPos.z > ARENA_SIZE / 2 - 2 || 
-        lookAheadPos.z < -ARENA_SIZE / 2 + 2) {
-      shouldTurn = true;
-    }
-    
-    // Check for trails
-    for (const cycle of allCycles) {
-      if (cycle.id === cycleId || !cycle.isAlive) continue;
+    // Check several points ahead
+    for (let checkDist = 2; checkDist <= lookAheadDistance; checkDist += 1) {
+      const lookAheadPos = positionRef.current.clone().add(
+        currentDirection.clone().multiplyScalar(checkDist)
+      );
       
-      for (const trailPoint of cycle.trail) {
-        if (lookAheadPos.distanceTo(trailPoint) < 2) {
+      // Check arena boundaries with more margin
+      const boundaryMargin = 5;
+      if (lookAheadPos.x > ARENA_SIZE / 2 - boundaryMargin || 
+          lookAheadPos.x < -ARENA_SIZE / 2 + boundaryMargin || 
+          lookAheadPos.z > ARENA_SIZE / 2 - boundaryMargin || 
+          lookAheadPos.z < -ARENA_SIZE / 2 + boundaryMargin) {
+        shouldTurn = true;
+        dangerLevel = Math.max(dangerLevel, 3);
+        break;
+      }
+      
+      // Check for trails with distance-based urgency
+      for (const cycle of allCycles) {
+        if (cycle.id === cycleId || !cycle.isAlive) continue;
+        
+        // Check proximity to other cycles
+        if (lookAheadPos.distanceTo(cycle.position) < 3) {
           shouldTurn = true;
-          break;
+          dangerLevel = Math.max(dangerLevel, 2);
         }
+        
+        for (const trailPoint of cycle.trail) {
+          const distToTrail = lookAheadPos.distanceTo(trailPoint);
+          if (distToTrail < 3) {
+            shouldTurn = true;
+            dangerLevel = Math.max(dangerLevel, 2);
+            break;
+          }
+        }
+        
+        if (shouldTurn && dangerLevel >= 2) break;
       }
       
       if (shouldTurn) break;
     }
     
-    // Decision making
-    if (shouldTurn && currentTime - lastDirectionChangeRef.current > 500) {
-      // Choose turn direction based on available space
-      const leftCheck = positionRef.current.clone().add(
-        new THREE.Vector3(
-          Math.sin(rotationRef.current + Math.PI / 2),
-          0,
-          Math.cos(rotationRef.current + Math.PI / 2)
-        ).multiplyScalar(3)
+    // Check own trail to avoid self-collision
+    const myCycle = allCycles.find(c => c.id === cycleId);
+    if (myCycle && myCycle.trail.length > 10) {
+      const lookAheadPos = positionRef.current.clone().add(
+        currentDirection.clone().multiplyScalar(4)
       );
       
-      const rightCheck = positionRef.current.clone().add(
-        new THREE.Vector3(
-          Math.sin(rotationRef.current - Math.PI / 2),
+      // Only check recent trail points (avoid old ones)
+      for (let i = Math.max(0, myCycle.trail.length - 20); i < myCycle.trail.length - 3; i++) {
+        if (lookAheadPos.distanceTo(myCycle.trail[i]) < 3) {
+          shouldTurn = true;
+          dangerLevel = Math.max(dangerLevel, 2);
+          break;
+        }
+      }
+    }
+    
+    // Decision making - turn more decisively
+    if (shouldTurn && currentTime - lastDirectionChangeRef.current > 300) {
+      // Evaluate both left and right turns
+      const turnOptions = [
+        { angle: Math.PI / 2, name: 'left' },
+        { angle: -Math.PI / 2, name: 'right' }
+      ];
+      
+      let bestTurn = turnOptions[0];
+      let bestScore = -Infinity;
+      
+      for (const turn of turnOptions) {
+        const testRotation = rotationRef.current + turn.angle;
+        const testDir = new THREE.Vector3(
+          Math.sin(testRotation),
           0,
-          Math.cos(rotationRef.current - Math.PI / 2)
-        ).multiplyScalar(3)
-      );
-      
-      // Simple space checking
-      const leftSpace = leftCheck.x > -ARENA_SIZE / 2 + 3 && 
-                       leftCheck.x < ARENA_SIZE / 2 - 3 && 
-                       leftCheck.z > -ARENA_SIZE / 2 + 3 && 
-                       leftCheck.z < ARENA_SIZE / 2 - 3;
-      
-      const rightSpace = rightCheck.x > -ARENA_SIZE / 2 + 3 && 
-                        rightCheck.x < ARENA_SIZE / 2 - 3 && 
-                        rightCheck.z > -ARENA_SIZE / 2 + 3 && 
-                        rightCheck.z < ARENA_SIZE / 2 - 3;
-      
-      if (leftSpace && rightSpace) {
-        // Both directions free, choose randomly
-        targetRotationRef.current += (Math.random() > 0.5 ? 1 : -1) * Math.PI / 2;
-      } else if (leftSpace) {
-        targetRotationRef.current += Math.PI / 2;
-      } else if (rightSpace) {
-        targetRotationRef.current -= Math.PI / 2;
-      } else {
-        // No good options, turn around
-        targetRotationRef.current += Math.PI;
+          Math.cos(testRotation)
+        );
+        
+        let score = 100;
+        
+        // Check safety in this direction
+        for (let dist = 2; dist <= 8; dist += 2) {
+          const testPos = positionRef.current.clone().add(testDir.clone().multiplyScalar(dist));
+          
+          // Penalty for being near boundaries
+          const distFromEdgeX = Math.min(
+            ARENA_SIZE / 2 - Math.abs(testPos.x),
+            ARENA_SIZE / 2
+          );
+          const distFromEdgeZ = Math.min(
+            ARENA_SIZE / 2 - Math.abs(testPos.z),
+            ARENA_SIZE / 2
+          );
+          score += Math.min(distFromEdgeX, distFromEdgeZ) * 2;
+          
+          // Penalty for being near trails
+          for (const cycle of allCycles) {
+            if (cycle.id === cycleId) continue;
+            
+            for (const trailPoint of cycle.trail) {
+              const distToTrail = testPos.distanceTo(trailPoint);
+              if (distToTrail < 5) {
+                score -= (5 - distToTrail) * 20;
+              }
+            }
+          }
+        }
+        
+        if (score > bestScore) {
+          bestScore = score;
+          bestTurn = turn;
+        }
       }
       
+      // Execute the best turn
+      targetRotationRef.current = rotationRef.current + bestTurn.angle;
       lastDirectionChangeRef.current = currentTime;
     }
     
-    // Smooth rotation towards target
+    // Smooth rotation towards target with faster turning when in danger
     let rotationDiff = targetRotationRef.current - rotationRef.current;
     while (rotationDiff > Math.PI) rotationDiff -= 2 * Math.PI;
     while (rotationDiff < -Math.PI) rotationDiff += 2 * Math.PI;
     
-    rotationRef.current += rotationDiff * delta * 3; // Smooth turning
+    const turnSpeed = dangerLevel > 0 ? 5 : 3; // Turn faster when in danger
+    rotationRef.current += rotationDiff * delta * turnSpeed;
     
     // Calculate velocity
     const direction = new THREE.Vector3(

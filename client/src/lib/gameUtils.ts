@@ -69,10 +69,11 @@ function distancePointToLineSegment(
 }
 
 export function getRandomSpawnPosition(): { x: number; z: number } {
-  const margin = ARENA_SIZE * 0.2;
+  // Spawn in a safer zone - more centered in the arena
+  const safeZone = ARENA_SIZE * 0.5; // Use only 50% of arena for spawning
   return {
-    x: (Math.random() - 0.5) * (ARENA_SIZE - margin),
-    z: (Math.random() - 0.5) * (ARENA_SIZE - margin)
+    x: (Math.random() - 0.5) * safeZone,
+    z: (Math.random() - 0.5) * safeZone
   };
 }
 
