@@ -12,7 +12,7 @@ export default function Arena() {
   return (
     <group>
       {/* Floor */}
-      <mesh position={[0, 0, 0]} receiveShadow>
+      <mesh position={[0, 0, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[ARENA_SIZE, ARENA_SIZE]} />
         <meshPhongMaterial 
           map={floorTexture}

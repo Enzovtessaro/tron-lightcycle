@@ -1,5 +1,4 @@
 import { useRef, useEffect } from 'react';
-import { useFrame } from '@react-three/fiber';
 import { ARENA_SIZE } from '../lib/constants';
 
 export default function Minimap() {
@@ -18,50 +17,44 @@ export default function Minimap() {
     canvas.height = size;
     canvas.style.width = `${size}px`;
     canvas.style.height = `${size}px`;
-  }, [size]);
-  
-  useFrame(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
     
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    
-    // Clear canvas
-    ctx.clearRect(0, 0, size, size);
-    
-    // Draw arena boundary
-    ctx.strokeStyle = '#00ffff';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(5, 5, size - 10, size - 10);
-    
-    // Draw grid
-    ctx.strokeStyle = '#004466';
-    ctx.lineWidth = 1;
-    const gridSize = (size - 10) / 10;
-    for (let i = 1; i < 10; i++) {
-      // Vertical lines
-      ctx.beginPath();
-      ctx.moveTo(5 + i * gridSize, 5);
-      ctx.lineTo(5 + i * gridSize, size - 5);
-      ctx.stroke();
+    // Draw static minimap
+    const drawMinimap = () => {
+      // Clear canvas
+      ctx.clearRect(0, 0, size, size);
       
-      // Horizontal lines
+      // Draw arena boundary
+      ctx.strokeStyle = '#00ffff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(5, 5, size - 10, size - 10);
+      
+      // Draw grid
+      ctx.strokeStyle = '#004466';
+      ctx.lineWidth = 1;
+      const gridSize = (size - 10) / 10;
+      for (let i = 1; i < 10; i++) {
+        // Vertical lines
+        ctx.beginPath();
+        ctx.moveTo(5 + i * gridSize, 5);
+        ctx.lineTo(5 + i * gridSize, size - 5);
+        ctx.stroke();
+        
+        // Horizontal lines
+        ctx.beginPath();
+        ctx.moveTo(5, 5 + i * gridSize);
+        ctx.lineTo(size - 5, 5 + i * gridSize);
+        ctx.stroke();
+      }
+      
+      // Draw center marker
+      ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.moveTo(5, 5 + i * gridSize);
-      ctx.lineTo(size - 5, 5 + i * gridSize);
-      ctx.stroke();
-    }
+      ctx.arc(size / 2, size / 2, 2, 0, Math.PI * 2);
+      ctx.fill();
+    };
     
-    // TODO: Draw player and AI positions
-    // This would require access to cycle positions from the game state
-    
-    // Draw center marker
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(size / 2, size / 2, 2, 0, Math.PI * 2);
-    ctx.fill();
-  });
+    drawMinimap();
+  }, [size]);
   
   return (
     <div style={{

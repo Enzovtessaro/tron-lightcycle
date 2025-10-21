@@ -35,6 +35,22 @@ function App() {
     setShowCanvas(true);
   }, []);
 
+  // Initialize audio
+  useEffect(() => {
+    const { setBackgroundMusic, setHitSound, setSuccessSound } = useAudio.getState();
+    
+    const bgMusic = new Audio('/sounds/background.mp3');
+    bgMusic.loop = true;
+    bgMusic.volume = 0.3;
+    setBackgroundMusic(bgMusic);
+    
+    const hit = new Audio('/sounds/hit.mp3');
+    setHitSound(hit);
+    
+    const success = new Audio('/sounds/success.mp3');
+    setSuccessSound(success);
+  }, []);
+
   // Handle mute toggle
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
