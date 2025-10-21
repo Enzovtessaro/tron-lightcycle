@@ -22,10 +22,9 @@ export default function LightCycle({
   initialPosition, 
   initialRotation 
 }: LightCycleProps) {
-  const meshRef = useRef<THREE.Mesh>(null);
   const groupRef = useRef<THREE.Group>(null);
-  const wheelFrontRef = useRef<THREE.Mesh>(null);
-  const wheelBackRef = useRef<THREE.Mesh>(null);
+  const wheelFrontRef = useRef<THREE.Group>(null);
+  const wheelBackRef = useRef<THREE.Group>(null);
   const [, get] = useKeyboardControls<Controls>();
   
   const positionRef = useRef(initialPosition.clone());
@@ -47,7 +46,6 @@ export default function LightCycle({
     if (isPlayer) {
       const controls = get();
       
-      // Handle player input
       if (controls.forward) {
         speedRef.current = Math.min(speedRef.current + delta * 3, 1);
       } else if (controls.backward) {
@@ -69,11 +67,9 @@ export default function LightCycle({
       
       moveSpeed *= speedRef.current;
     } else {
-      // AI cycles have constant speed
       moveSpeed *= 0.8;
     }
     
-    // Calculate velocity
     const direction = new THREE.Vector3(
       Math.sin(rotationRef.current),
       0,
@@ -81,25 +77,21 @@ export default function LightCycle({
     );
     velocityRef.current = direction.multiplyScalar(moveSpeed);
     
-    // Update position
     positionRef.current.add(velocityRef.current.clone().multiplyScalar(delta));
     
-    // Update visual representation
     groupRef.current.position.copy(positionRef.current);
     groupRef.current.rotation.y = rotationRef.current;
     
-    // Add banking effect for turns
     if (isPlayer) {
       const controls = get();
       let bankAngle = 0;
-      if (controls.left) bankAngle = 0.3;
-      if (controls.right) bankAngle = -0.3;
+      if (controls.left) bankAngle = 0.2;
+      if (controls.right) bankAngle = -0.2;
       groupRef.current.rotation.z = bankAngle;
     }
     
-    // Rotate wheels based on speed
     const actualSpeed = velocityRef.current.length();
-    wheelRotationRef.current += actualSpeed * delta * 0.5;
+    wheelRotationRef.current += actualSpeed * delta * 0.8;
     if (wheelFrontRef.current) {
       wheelFrontRef.current.rotation.x = wheelRotationRef.current;
     }
@@ -107,174 +99,156 @@ export default function LightCycle({
       wheelBackRef.current.rotation.x = wheelRotationRef.current;
     }
     
-    // Notify parent of update
     onUpdate(cycleId, positionRef.current, rotationRef.current, velocityRef.current);
   });
   
   return (
     <group ref={groupRef} position={initialPosition}>
-      {/* Main body - sleek dark shell */}
-      <mesh position={[0, 0.6, 0]} castShadow>
-        <boxGeometry args={[1.2, 0.6, 3]} />
-        <meshPhongMaterial color="#1a1a1a" shininess={100} />
+      {/* Front Wheel */}
+      <group position={[0, 0.8, 1.5]} ref={wheelFrontRef}>
+        {/* Outer rim with glow */}
+        <mesh rotation={[0, 0, Math.PI / 2]}>
+          <torusGeometry args={[0.9, 0.12, 16, 32]} />
+          <meshBasicMaterial color={color} />
+        </mesh>
+        {/* Wheel spokes/inner structure */}
+        <mesh rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.65, 0.65, 0.15, 32]} />
+          <meshPhongMaterial color="#0a0a0a" transparent opacity={0.6} />
+        </mesh>
+        {/* Hub */}
+        <mesh rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.25, 0.25, 0.25, 16]} />
+          <meshPhongMaterial color="#1a1a1a" />
+        </mesh>
+      </group>
+      
+      {/* Rear Wheel */}
+      <group position={[0, 0.8, -1.5]} ref={wheelBackRef}>
+        {/* Outer rim with glow */}
+        <mesh rotation={[0, 0, Math.PI / 2]}>
+          <torusGeometry args={[0.9, 0.12, 16, 32]} />
+          <meshBasicMaterial color={color} />
+        </mesh>
+        {/* Wheel spokes/inner structure */}
+        <mesh rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.65, 0.65, 0.15, 32]} />
+          <meshPhongMaterial color="#0a0a0a" transparent opacity={0.6} />
+        </mesh>
+        {/* Hub */}
+        <mesh rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.25, 0.25, 0.25, 16]} />
+          <meshPhongMaterial color="#1a1a1a" />
+        </mesh>
+      </group>
+      
+      {/* Main body - lower chassis */}
+      <mesh position={[0, 0.5, 0]} castShadow>
+        <boxGeometry args={[0.8, 0.3, 3.5]} />
+        <meshPhongMaterial color="#0a0a0a" shininess={80} />
       </mesh>
       
-      {/* Top canopy */}
-      <mesh position={[0, 1, -0.3]} castShadow>
-        <boxGeometry args={[0.8, 0.4, 1.5]} />
+      {/* Body sides with curves */}
+      <mesh position={[-0.5, 0.8, 0]} castShadow>
+        <boxGeometry args={[0.15, 0.5, 3.2]} />
+        <meshPhongMaterial color="#1a1a1a" shininess={80} />
+      </mesh>
+      <mesh position={[0.5, 0.8, 0]} castShadow>
+        <boxGeometry args={[0.15, 0.5, 3.2]} />
+        <meshPhongMaterial color="#1a1a1a" shininess={80} />
+      </mesh>
+      
+      {/* Glowing side accents - left */}
+      <mesh position={[-0.58, 0.8, 0.3]}>
+        <boxGeometry args={[0.08, 0.2, 2.5]} />
+        <meshBasicMaterial color={color} />
+      </mesh>
+      {/* Glowing side accents - right */}
+      <mesh position={[0.58, 0.8, 0.3]}>
+        <boxGeometry args={[0.08, 0.2, 2.5]} />
+        <meshBasicMaterial color={color} />
+      </mesh>
+      
+      {/* Canopy/seat area */}
+      <mesh position={[0, 1.2, -0.3]} castShadow>
+        <boxGeometry args={[0.7, 0.6, 1.5]} />
         <meshPhongMaterial color="#0a0a0a" shininess={100} />
       </mesh>
       
-      {/* Front cowling */}
-      <mesh position={[0, 0.5, 1.8]} castShadow>
-        <boxGeometry args={[0.8, 0.5, 0.6]} />
-        <meshPhongMaterial color="#1a1a1a" shininess={100} />
+      {/* Front cowl - top */}
+      <mesh position={[0, 1.0, 1.0]} castShadow>
+        <boxGeometry args={[0.6, 0.4, 1.2]} />
+        <meshPhongMaterial color="#1a1a1a" shininess={80} />
       </mesh>
       
-      {/* Glowing accent lines - left side */}
-      <mesh position={[-0.65, 0.6, 0]}>
-        <boxGeometry args={[0.1, 0.15, 2.8]} />
-        <meshBasicMaterial color={color} />
+      {/* Front nose */}
+      <mesh position={[0, 0.7, 1.9]} castShadow>
+        <boxGeometry args={[0.5, 0.4, 0.4]} />
+        <meshPhongMaterial color="#0a0a0a" shininess={100} />
       </mesh>
       
-      {/* Glowing accent lines - right side */}
-      <mesh position={[0.65, 0.6, 0]}>
-        <boxGeometry args={[0.1, 0.15, 2.8]} />
-        <meshBasicMaterial color={color} />
-      </mesh>
-      
-      {/* Front glowing accent */}
-      <mesh position={[0, 0.5, 2]}>
-        <boxGeometry args={[0.9, 0.3, 0.15]} />
-        <meshBasicMaterial color={color} />
-      </mesh>
-      
-      {/* Front wheels */}
-      <group position={[0, 0.5, 1.2]}>
-        {/* Left wheel */}
-        <group position={[-0.7, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <mesh ref={wheelFrontRef} castShadow>
-            <torusGeometry args={[0.6, 0.15, 8, 16]} />
-            <meshPhongMaterial color="#2a2a2a" />
-          </mesh>
-          {/* Glowing wheel rim */}
-          <mesh>
-            <torusGeometry args={[0.6, 0.08, 8, 16]} />
-            <meshBasicMaterial color={color} />
-          </mesh>
-          {/* Wheel center */}
-          <mesh>
-            <cylinderGeometry args={[0.3, 0.3, 0.2, 16]} />
-            <meshPhongMaterial color="#1a1a1a" />
-          </mesh>
-        </group>
-        
-        {/* Right wheel */}
-        <group position={[0.7, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <mesh castShadow>
-            <torusGeometry args={[0.6, 0.15, 8, 16]} />
-            <meshPhongMaterial color="#2a2a2a" />
-          </mesh>
-          {/* Glowing wheel rim */}
-          <mesh>
-            <torusGeometry args={[0.6, 0.08, 8, 16]} />
-            <meshBasicMaterial color={color} />
-          </mesh>
-          {/* Wheel center */}
-          <mesh>
-            <cylinderGeometry args={[0.3, 0.3, 0.2, 16]} />
-            <meshPhongMaterial color="#1a1a1a" />
-          </mesh>
-        </group>
+      {/* Front V-shaped accent */}
+      <group position={[0, 0.7, 2.0]}>
+        <mesh position={[-0.15, 0, 0]} rotation={[0, 0, Math.PI / 6]}>
+          <boxGeometry args={[0.35, 0.15, 0.1]} />
+          <meshBasicMaterial color={color} />
+        </mesh>
+        <mesh position={[0.15, 0, 0]} rotation={[0, 0, -Math.PI / 6]}>
+          <boxGeometry args={[0.35, 0.15, 0.1]} />
+          <meshBasicMaterial color={color} />
+        </mesh>
       </group>
       
-      {/* Back wheels */}
-      <group position={[0, 0.5, -1.2]}>
-        {/* Left wheel */}
-        <group position={[-0.7, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <mesh ref={wheelBackRef} castShadow>
-            <torusGeometry args={[0.6, 0.15, 8, 16]} />
-            <meshPhongMaterial color="#2a2a2a" />
-          </mesh>
-          {/* Glowing wheel rim */}
-          <mesh>
-            <torusGeometry args={[0.6, 0.08, 8, 16]} />
-            <meshBasicMaterial color={color} />
-          </mesh>
-          {/* Wheel center */}
-          <mesh>
-            <cylinderGeometry args={[0.3, 0.3, 0.2, 16]} />
-            <meshPhongMaterial color="#1a1a1a" />
-          </mesh>
-        </group>
-        
-        {/* Right wheel */}
-        <group position={[0.7, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <mesh castShadow>
-            <torusGeometry args={[0.6, 0.15, 8, 16]} />
-            <meshPhongMaterial color="#2a2a2a" />
-          </mesh>
-          {/* Glowing wheel rim */}
-          <mesh>
-            <torusGeometry args={[0.6, 0.08, 8, 16]} />
-            <meshBasicMaterial color={color} />
-          </mesh>
-          {/* Wheel center */}
-          <mesh>
-            <cylinderGeometry args={[0.3, 0.3, 0.2, 16]} />
-            <meshPhongMaterial color="#1a1a1a" />
-          </mesh>
-        </group>
-      </group>
+      {/* Rear section */}
+      <mesh position={[0, 0.9, -1.8]} castShadow>
+        <boxGeometry args={[0.6, 0.5, 0.6]} />
+        <meshPhongMaterial color="#1a1a1a" shininess={80} />
+      </mesh>
       
       {/* Rear glowing accent */}
-      <mesh position={[0, 0.6, -1.8]}>
-        <boxGeometry args={[1, 0.2, 0.15]} />
+      <mesh position={[0, 0.9, -2.0]}>
+        <boxGeometry args={[0.7, 0.25, 0.1]} />
         <meshBasicMaterial color={color} />
       </mesh>
       
-      {/* Front headlight */}
-      <mesh position={[0, 0.5, 2.1]}>
-        <sphereGeometry args={[0.15, 8, 8]} />
-        <meshBasicMaterial color="white" />
+      {/* Side panels with angular design */}
+      <mesh position={[-0.45, 1.1, 0.8]} rotation={[0, 0, -0.2]} castShadow>
+        <boxGeometry args={[0.1, 0.4, 1.8]} />
+        <meshPhongMaterial color="#0a0a0a" shininess={100} />
+      </mesh>
+      <mesh position={[0.45, 1.1, 0.8]} rotation={[0, 0, 0.2]} castShadow>
+        <boxGeometry args={[0.1, 0.4, 1.8]} />
+        <meshPhongMaterial color="#0a0a0a" shininess={100} />
       </mesh>
       
-      {/* Glow effect around cycle */}
-      <pointLight 
-        color={color} 
-        intensity={2} 
-        distance={8} 
-        position={[0, 0.5, 0]} 
-      />
+      {/* Headlight */}
+      <mesh position={[0, 0.7, 2.1]}>
+        <sphereGeometry args={[0.12, 8, 8]} />
+        <meshBasicMaterial color="white" />
+      </mesh>
+      <pointLight color="white" intensity={1} distance={5} position={[0, 0.7, 2.5]} />
       
-      {/* Additional glow for wheels */}
-      <pointLight 
-        color={color} 
-        intensity={1} 
-        distance={4} 
-        position={[0, 0.5, 1.2]} 
-      />
-      <pointLight 
-        color={color} 
-        intensity={1} 
-        distance={4} 
-        position={[0, 0.5, -1.2]} 
-      />
+      {/* Main body glow */}
+      <pointLight color={color} intensity={2.5} distance={8} position={[0, 0.8, 0]} />
       
-      {/* Speed particles effect */}
+      {/* Wheel glows */}
+      <pointLight color={color} intensity={1.5} distance={4} position={[0, 0.8, 1.5]} />
+      <pointLight color={color} intensity={1.5} distance={4} position={[0, 0.8, -1.5]} />
+      
+      {/* Speed trail particles */}
       {isPlayer && speedRef.current > 0.7 && (
         <group>
-          {Array.from({ length: 8 }, (_, i) => (
+          {Array.from({ length: 10 }, (_, i) => (
             <mesh 
               key={i} 
               position={[
-                (Math.random() - 0.5) * 2, 
-                0.3 + Math.random() * 0.4, 
-                -2 - Math.random() * 3
+                (Math.random() - 0.5) * 1.5, 
+                0.5 + Math.random() * 0.6, 
+                -2.5 - Math.random() * 3
               ]}
             >
-              <sphereGeometry args={[0.05, 4, 4]} />
-              <meshBasicMaterial color={color} opacity={0.6} transparent />
+              <sphereGeometry args={[0.06, 6, 6]} />
+              <meshBasicMaterial color={color} opacity={0.7} transparent />
             </mesh>
           ))}
         </group>
