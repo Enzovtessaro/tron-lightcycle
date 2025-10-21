@@ -1,0 +1,104 @@
+A 3D third-person action game where the player controls a futuristic light cycle (a sleek, neon-glowing motorcycle) racing through a dynamic digital arena. Unlike the classic top-down version, the camera follows the cycle from behind, giving an immersive speed and perspective. Players must navigate, outmaneuver opponents, and create walls of light that opponents must avoid or crash into.
+Player Mechanics
+Cycle Control
+
+The player steers the light cycle with smooth, responsive controls (mouse/keyboard or gamepad)
+The cycle moves constantly at a variable speed (accelerate/decelerate) controlled by the player
+Sharp turns create a distinctive visual "lean" animation as the cycle banks
+The cycle leaves a persistent glowing trail behind it that acts as a solid barrier (wall of light)
+
+Trail System
+
+As the cycle moves, it continuously generates a luminous wall extending upward from the ground
+This wall is impassable to all cycles (including your own if you loop back)
+Trails glow with the player's color (customizable neon colors: cyan, magenta, yellow, red, etc.)
+Trails persist until the match ends or a time limit expires
+The wall height is tall enough to be a real collision hazard, creating genuine spatial strategy
+
+Collision & Defeat
+
+Crashing into any wall (your own trail or an opponent's) causes your cycle to explode in a burst of particles
+The camera briefly slows and zooms in on the explosion for visual impact
+Players are eliminated when they crash; last cycle standing wins
+
+Arena Design
+Environments
+
+Multiple distinct arenas with different layouts: rectangular grid patterns, circular rings, obstacle-filled mazes, multi-level structures
+Arenas have walls/boundaries that are also impassable (distinct visual from player trails)
+Some arenas feature ramps, jumps, or elevation changes to add verticality
+Neon lighting and dark digital aesthetic (tron-like atmosphere with glowing surfaces, dark skies, geometric patterns)
+
+Environmental Hazards (Optional for difficulty)
+
+Moving obstacles or rotating barriers
+Temporary speed zones (boost pads) that accelerate your cycle
+Narrow corridors that force aggressive maneuvering
+Teleport pads that warp you to another location
+
+Camera System
+Third-Person Follow Camera
+
+Camera positioned behind and slightly above the cycle
+Smooth camera tracking that maintains focus on the player's cycle
+Camera distance adjusts slightly during sharp turns for better visibility
+Camera tilts and leans with the cycle during aggressive maneuvers
+Player can use optional camera zoom controls for tactical viewing
+Dynamic field of view that widens slightly during high-speed moments for intensity
+
+Visual Effects
+
+Motion blur during acceleration
+Speed lines and particle effects during fast movement
+Screen shake on impacts (enemy collisions, near-misses)
+Lens flare and bloom effects from neon lights
+
+Opponent AI
+AI Behavior
+
+Multiple AI cycles with different difficulty levels (Easy, Medium, Hard, Extreme)
+AI learns player patterns and adapts strategy over time
+Easy AI: Moves predictably, makes obvious mistakes, generous turning radius
+Hard AI: Aggressive, efficient path planning, creates strategic walls to trap the player
+Extreme AI: Perfectly predicts collisions, takes calculated risks, dominates space efficiently
+
+Tactical Intelligence
+
+AI prioritizes survival first (avoiding walls)
+AI attempts to force opponents into tight spaces
+AI creates coordinated walls with other AIs to create unavoidable scenarios
+AI responds to player proximity with evasive or aggressive maneuvers
+
+Game Modes
+Classic Deathmatch
+
+2-4 players (human or AI) in an arena
+Last cycle alive wins
+Timer option: if cycles survive too long, arena shrinks
+
+Speed Challenge
+
+Solo mode where player must complete courses/checkpoints while being chased by AI
+Time limits and scoring based on how quickly you complete the course
+
+Arena Shrink Mode
+
+Arena boundaries slowly contract, forcing cycles closer together
+Creates tension as space diminishes
+Pushes players into combat situations
+
+King of the Hill
+
+Players earn points for staying in a designated zone while defending against others
+First to score target wins
+
+UI & HUD
+On-Screen Display
+
+Player name and health/status indicator
+Current speed/throttle meter
+Minimap showing arena layout, player positions, and trail lines in real-time
+Opponent list with their current status (alive/eliminated)
+Match timer
+Kill count or match objective progress
+Slight transparency so it doesn't obstruct the beautiful arena
