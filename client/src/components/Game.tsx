@@ -93,9 +93,9 @@ export default function Game() {
     const playerCycle = cycles.find(c => c.id === 'player');
     if (playerCycle && playerCycle.isAlive) {
       const targetPosition = new THREE.Vector3(
-        playerCycle.position.x - Math.sin(playerCycle.rotation) * 12,
-        8,
-        playerCycle.position.z - Math.cos(playerCycle.rotation) * 12
+        playerCycle.position.x - Math.sin(playerCycle.rotation) * 8,
+        6,
+        playerCycle.position.z - Math.cos(playerCycle.rotation) * 8
       );
       
       state.camera.position.lerp(targetPosition, delta * 2);
@@ -103,7 +103,7 @@ export default function Game() {
     }
   });
   
-  const handleCycleUpdate = (cycleId: string, position: THREE.Vector3, rotation: number, velocity: THREE.Vector3) => {
+  const handleCycleUpdate = (cycleId: string, position: THREE.Vector3, rotation: number, velocity: THREE.Vector3, isBoosting: boolean) => {
     setCycles(prevCycles => {
       const newCycles = [...prevCycles];
       const cycle = newCycles.find(c => c.id === cycleId);
@@ -113,10 +113,12 @@ export default function Game() {
       cycle.rotation = rotation;
       cycle.velocity.copy(velocity);
       
-      // Add to trail if moved significantly
-      const lastTrailPoint = cycle.trail[cycle.trail.length - 1];
-      if (!lastTrailPoint || cycle.position.distanceTo(lastTrailPoint) > 0.5) {
-        cycle.trail.push(cycle.position.clone());
+      // Add to trail only when boosting (Space key pressed)
+      if (isBoosting) {
+        const lastTrailPoint = cycle.trail[cycle.trail.length - 1];
+        if (!lastTrailPoint || cycle.position.distanceTo(lastTrailPoint) > 0.5) {
+          cycle.trail.push(cycle.position.clone());
+        }
       }
       
       // Check collisions

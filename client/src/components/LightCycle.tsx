@@ -9,7 +9,7 @@ interface LightCycleProps {
   cycleId: string;
   color: string;
   isPlayer: boolean;
-  onUpdate: (id: string, position: THREE.Vector3, rotation: number, velocity: THREE.Vector3) => void;
+  onUpdate: (id: string, position: THREE.Vector3, rotation: number, velocity: THREE.Vector3, isBoosting: boolean) => void;
   initialPosition: THREE.Vector3;
   initialRotation: number;
 }
@@ -158,12 +158,15 @@ export default function LightCycle({
     const actualSpeed = velocityRef.current.length();
     wheelRotationRef.current += actualSpeed * delta * 0.8;
     
-    // Rotate cached wheel meshes for better performance
+    // Rotate cached wheel meshes for better performance (Y axis since model is rotated 90 degrees)
     wheelMeshesRef.current.forEach((wheel) => {
-      wheel.rotation.x = wheelRotationRef.current;
+      wheel.rotation.y = wheelRotationRef.current;
     });
     
-    onUpdate(cycleId, positionRef.current, rotationRef.current, velocityRef.current);
+    // Check if boosting for trail creation
+    const isBoosting = isPlayer ? get().boost : false;
+    
+    onUpdate(cycleId, positionRef.current, rotationRef.current, velocityRef.current, isBoosting);
   });
   
   return (

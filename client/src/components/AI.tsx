@@ -9,7 +9,7 @@ interface AIProps {
   initialRotation: number;
   color: string;
   allCycles: any[];
-  onUpdate: (id: string, position: THREE.Vector3, rotation: number, velocity: THREE.Vector3) => void;
+  onUpdate: (id: string, position: THREE.Vector3, rotation: number, velocity: THREE.Vector3, isBoosting: boolean) => void;
 }
 
 export default function AI({ 
@@ -184,8 +184,8 @@ export default function AI({
     // Update position
     positionRef.current.add(velocityRef.current.clone().multiplyScalar(delta));
     
-    // Notify parent of update
-    onUpdate(cycleId, positionRef.current, rotationRef.current, velocityRef.current);
+    // Notify parent of update (AI doesn't boost, so always false)
+    onUpdate(cycleId, positionRef.current, rotationRef.current, velocityRef.current, false);
   });
   
   // AI cycles are rendered by the main Game component
