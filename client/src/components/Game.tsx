@@ -118,8 +118,10 @@ export default function Game() {
         // Add a trail point EVERY frame for completely continuous trail (no gaps)
         cycle.trail.push(cycle.position.clone());
         if (cycle.id === 'player' && cycle.trail.length % 50 === 0) {
-          console.log('Player trail length:', cycle.trail.length);
+          console.log('Player trail length:', cycle.trail.length, 'positions added');
         }
+      } else if (cycle.id === 'player' && Math.random() < 0.01) {
+        console.log('Player not boosting - press Space to create trail');
       }
       
       // Check collisions

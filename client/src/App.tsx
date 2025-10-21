@@ -51,7 +51,7 @@ function App() {
     setSuccessSound(success);
   }, []);
 
-  // Handle mute toggle
+  // Handle mute toggle and prevent space bar default behavior
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
       if (e.key === 'M' || e.key === 'm') {
@@ -59,9 +59,21 @@ function App() {
       }
     };
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Prevent space bar from scrolling the page
+      if (e.code === 'Space' && phase === 'playing') {
+        e.preventDefault();
+        console.log('Space key pressed - preventing default scroll');
+      }
+    };
+
     window.addEventListener('keypress', handleKeyPress);
-    return () => window.removeEventListener('keypress', handleKeyPress);
-  }, [toggleMute]);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keypress', handleKeyPress);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [toggleMute, phase]);
 
   return (
     <div style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden' }}>

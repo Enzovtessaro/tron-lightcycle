@@ -164,7 +164,16 @@ export default function LightCycle({
     });
     
     // Check if boosting for trail creation
-    const isBoosting = isPlayer ? get().boost : false;
+    const controls = isPlayer ? get() : null;
+    const isBoosting = isPlayer ? (controls?.boost || false) : false;
+    
+    // Debug logging for boost state every 60 frames (~1 second)
+    if (isPlayer && state.frameloop === 'always') {
+      const frameCount = Math.floor(state.clock.elapsedTime * 60);
+      if (frameCount % 60 === 0) {
+        console.log('Boost state:', isBoosting, '| Controls:', controls);
+      }
+    }
     
     onUpdate(cycleId, positionRef.current, rotationRef.current, velocityRef.current, isBoosting);
   });
